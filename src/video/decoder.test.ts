@@ -47,6 +47,33 @@ describe('bounded WebCodecs demux', () => {
     expect(decodeRange(packets, 180)).toBeNull()
   })
 
+  it('primes a buffered keyframe without painting the lookahead frame', async () => {
+    const packets = await fixture()
+    const drawImage = vi.fn(), close = vi.fn()
+    vi.stubGlobal('EncodedVideoChunk', class {
+      timestamp: number
+      constructor(chunk: EncodedVideoChunkInit) { this.timestamp = chunk.timestamp }
+    })
+    vi.stubGlobal('VideoDecoder', class {
+      state = 'configured'
+      queue: EncodedVideoChunk[] = []
+      constructor(private callbacks: VideoDecoderInit) {}
+      configure() {}
+      decode(chunk: EncodedVideoChunk) { this.queue.push(chunk) }
+      flush() {
+        if (this.queue.length > 1) for (const { timestamp } of this.queue)
+          this.callbacks.output({ timestamp, close } as unknown as VideoFrame)
+      }
+      close() { this.state = 'closed' }
+    })
+    const canvas = { getContext: () => ({ translate: vi.fn(), rotate: vi.fn(), drawImage }) }
+    expect(await decodeFrame(packets, 0, canvas as unknown as HTMLCanvasElement,
+      960, 540, new AbortController().signal)).toBe(true)
+    expect(drawImage).toHaveBeenCalledOnce()
+    expect(drawImage.mock.calls[0]![0].timestamp).toBe(Math.round(packets.displayPts[0]! / packets.scale * 1e6))
+    expect(close).toHaveBeenCalledTimes(2)
+  })
+
   it('closes the decoder when canceled while a packet is being read', async () => {
     const packets = await fixture()
     const close = vi.fn(), decode = vi.fn()

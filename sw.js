@@ -1,12 +1,12 @@
 // The build substitutes a content revision and an explicit static asset allowlist.
 const scope = self.registration.scope
 const prefix = 'kinema:' + scope + ':'
-const revision = prefix + '__REVISION__'
+const revision = prefix + 'v1.0.0:__REVISION__'
 const urls = new Set(__FILES__.map(path => new URL(path, scope).href))
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(revision).then(cache =>
-    cache.addAll([...urls].map(url => new Request(url, { cache: 'reload' })))))
+    cache.addAll([...urls].map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', event => {
@@ -47,6 +47,15 @@ self.addEventListener('fetch', event => {
   const key = url.href === scope ? scope + 'index.html' : url.href
   if (!urls.has(key)) return
   event.respondWith((async () => {
+    // Keep the installed HTML paired with its hashed assets for offline use.
+    // Only a successful complete install may replace that fallback.
+    if (request.mode === 'navigate' || key.endsWith('.html')) {
+      try {
+        const response = await fetch(request, { cache: 'no-store' })
+        if (response.ok) return response
+      } catch { /* Offline */ }
+      return (await caches.match(key, { cacheName: revision })) ?? Response.error()
+    }
     const cached = await (await caches.open(revision)).match(key)
     if (!cached) return fetch(request)
     const range = request.headers.get('range')

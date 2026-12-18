@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Overlay, type Endpoint, type Pair } from './Overlay'
 import { calibrate, clampPoint, formatEstimate, type Size } from './scale'
@@ -6,21 +6,22 @@ import { calibrate, clampPoint, formatEstimate, type Size } from './scale'
 type Props = {
   active: boolean, surface: HTMLVideoElement | HTMLCanvasElement, image: Size, frame: number | null,
   verified: boolean, busy: boolean, anchor: number | null, setAnchor: (index: number | null) => void,
-  revisit: () => void
+  onScale: (scale: ReturnType<typeof calibrate>) => void, revisit: () => void
 }
 
 const nudges = [['←', -1, 0], ['↑', 0, -1], ['↓', 0, 1], ['→', 1, 0]] as const
 
-export function Calibration({ active, surface, image, frame, verified, busy, anchor, setAnchor, revisit }: Props) {
+export function Calibration({ active, surface, image, frame, verified, busy, anchor, setAnchor, revisit, onScale }: Props) {
   const [points, setPoints] = useState<Pair>([null, null])
   const [history, setHistory] = useState<Pair[]>([])
   const [selected, select] = useState<Endpoint>(0)
   const [length, setLength] = useState('1.00')
   const [unit, setUnit] = useState<'m' | 'cm'>('m')
-  if (!active) return null
   const metres = Number(length) / (unit === 'cm' ? 100 : 1)
   const [a, b] = points
-  const scale = a && b && calibrate(a, b, metres)
+  const scale = useMemo(() => a && b && calibrate(a, b, metres), [a, b, metres])
+  useEffect(() => onScale(scale), [onScale, scale])
+  if (!active) return null
   const locked = !verified || (anchor !== null && frame !== anchor)
   const current = points[selected]
 
@@ -90,7 +91,7 @@ export function Calibration({ active, surface, image, frame, verified, busy, anc
       {scale.short && <p className="warning">Short baseline. Use a longer reference to reduce uncertainty.</p>}
     </div>}
     <details><summary>Calibration assumptions</summary>
-      <p>Use a fixed camera and a reference in the plane of motion. P₁ is the origin. Tilt, lens distortion, perspective and rolling shutter can bias scale. Recalibrate after panning or zooming.</p>
+      <p>Use a fixed camera and a reference in the plane of motion. Analysis starts at the first tracked point. Tilt, lens distortion, perspective and rolling shutter can bias scale. Recalibrate after panning or zooming.</p>
     </details>
   </section>
 }

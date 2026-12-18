@@ -85,7 +85,7 @@ export default function App() {
     </main>
     <footer className="wrap">
       <Icon name="shield" size={17}/>Your videos stay on this device.
-      <span>v0.1.0</span>
+      <span>v1.0.0</span>
     </footer>
     <dialog ref={help} aria-labelledby="help-title">
       <div className="viewer-heading">
@@ -100,6 +100,10 @@ export default function App() {
       <p>Pause on a verified frame. Mark both ends of a known distance in the plane of motion. Hold and drag to magnify, or use the arrow buttons to position each point.</p>
       <h3>Audio</h3>
       <p>Open a short clip with sound. Tap the waveform to seek, mark an impact or select a detected peak to adjust its timestamp. Sample spacing alone does not establish accuracy.</p>
+      <h3>Track</h3>
+      <p>Mark one object on a verified frame. Auto-advance steps after each new mark. For Auto-track, choose a patch that includes a distinctive edge. If tracking pauses, correct the point and start again.</p>
+      <h3>Analysis and export</h3>
+      <p>Confirm timing and calibrate to measure speed and acceleration. Tap a plot to inspect a frame. Confirm the upward axis for gravity. Review audio peaks before interpreting bounces. Save CSV or JSON before closing the video.</p>
       <h3>Use offline</h3>
       <p>In Safari, choose Share → Add to Home Screen. Open Kinema once online to cache the app and samples. Imported videos stay in memory only for the current session.</p>
     </dialog>

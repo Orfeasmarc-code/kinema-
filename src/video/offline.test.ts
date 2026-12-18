@@ -55,3 +55,44 @@ describe('offline media', () => {
     expect(request('/elsewhere/' + file, 'bytes=0-')).toBeUndefined()
   })
 })
+
+describe('release updates', () => {
+  it('installs before taking over, retires only this scope and prefers live HTML', async () => {
+    const previous = 'kinema:' + scope + ':old'
+    const keys = [previous, 'kinema:https://example.test/other/:old', 'unrelated']
+    let online = true, installed = false, waitingSkipped = false, claimed = false
+    const callbacks: Record<string, (event: unknown) => void> = {}
+    runInNewContext(worker, {
+      URL, Request, Response, __FILES__: ['index.html'],
+      self: {
+        registration: { scope },
+        addEventListener(name: string, cb: (event: unknown) => void) { callbacks[name] = cb },
+        skipWaiting() { waitingSkipped = installed },
+        clients: { claim() { claimed = true } },
+      },
+      caches: {
+        open: async (name: string) => {
+          keys.push(name)
+          return { addAll: async () => { installed = true } }
+        },
+        keys: async () => keys.slice(),
+        delete: async (name: string) => keys.splice(keys.indexOf(name), 1),
+        match: async () => new Response('offline'),
+      },
+      fetch: async () => {
+        if (!online) throw new Error()
+        return new Response('live')
+      },
+    })
+    for (const event of ['install', 'activate']) {
+      await new Promise(resolve => callbacks[event]!({ waitUntil: resolve }))
+    }
+    expect(waitingSkipped && claimed).toBe(true)
+    expect(keys).toEqual(['kinema:https://example.test/other/:old', 'unrelated', expect.stringContaining('v1.0.0')])
+    const navigate = () => new Promise<Response>(resolve =>
+      callbacks.fetch!({ request: new Request(scope), respondWith: resolve }))
+    expect(await (await navigate()).text()).toBe('live')
+    online = false
+    expect(await (await navigate()).text()).toBe('offline')
+  })
+})

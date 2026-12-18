@@ -43,15 +43,15 @@ function Loupe({ surface, drag, image }: { surface: HTMLVideoElement | HTMLCanva
     style={{ left: pos.x + left, top: pos.y + top, width: diameter, height: diameter }}/>, document.body)
 }
 
-export function Overlay({ surface, image, points, selected, commit }: {
+export function Overlay({ surface, image, points, selected, commit, patch, circular }: {
   surface: HTMLVideoElement | HTMLCanvasElement, image: Size, points: Pair, selected: Endpoint,
-  commit: (pair: Pair, endpoint: Endpoint) => void
+  patch?: number, circular?: boolean, commit: (pair: Pair, endpoint: Endpoint) => void
 }) {
   const [drag, setDrag] = useState<Drag | null>(null)
   const canvas = useCanvas((ctx, width, height) => {
     const preview: Pair = [...points]
     if (drag) preview[drag.endpoint] = drag.target
-    const { display } = contain(image, { width, height })
+    const { display, scale } = contain(image, { width, height })
     const [a, b] = preview.map(p => p && display(p))
     ctx.shadowColor = '#000'
     ctx.shadowBlur = 4
@@ -74,6 +74,16 @@ export function Overlay({ surface, image, points, selected, commit }: {
       ctx.stroke()
       ctx.fillStyle = '#fff'
       ctx.fillRect(x - 1.5, y - 1.5, 3, 3)
+      if (patch) {
+        const side = patch * scale
+        ctx.setLineDash([4, 3])
+        if (circular) {
+          ctx.beginPath()
+          ctx.arc(x, y, side / 2, 0, Math.PI * 2)
+          ctx.stroke()
+        } else ctx.strokeRect(x - side / 2, y - side / 2, side, side)
+        return
+      }
       ctx.font = 'bold 13px Inter, sans-serif'
       const lx = x + (x > width - 46 ? -30 : 14), ly = y + (y < 30 ? 25 : -13)
       ctx.fillStyle = '#061329'
@@ -92,7 +102,7 @@ export function Overlay({ surface, image, points, selected, commit }: {
     if (starting) {
       const distances = points.map(p => p ? Math.hypot(p.x - target.x, p.y - target.y) * map.scale : Infinity)
       const nearest = distances[0]! <= distances[1]! ? 0 : 1
-      const endpoint = distances[nearest]! <= 22 ? nearest : !points[0] ? 0 : !points[1] ? 1 : selected
+      const endpoint = patch ? 0 : distances[nearest]! <= 22 ? nearest : !points[0] ? 0 : !points[1] ? 1 : selected
       e.currentTarget.setPointerCapture(e.pointerId)
       return { id: e.pointerId, endpoint, target, finger } satisfies Drag
     }
@@ -100,7 +110,7 @@ export function Overlay({ surface, image, points, selected, commit }: {
   }
 
   return <>
-    <canvas className="overlay" ref={canvas} aria-label="Place or drag reference endpoints"
+    <canvas className="overlay" ref={canvas} aria-label={patch ? 'Place or drag tracked point' : 'Place or drag reference endpoints'}
       onPointerDown={e => { if (!drag && e.isPrimary && e.button === 0) setDrag(move(e, true)) }}
       onPointerMove={e => { if (drag?.id === e.pointerId) setDrag(move(e, false)) }}
       onPointerUp={e => {

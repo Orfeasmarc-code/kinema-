@@ -57,6 +57,7 @@ export function classifyRate(ticks: Float64Array, scale: number): Rate {
 
 export type Timeline = {
   count: number
+  ticksPerSecond?: number, ptsTicks?: (frame: number) => string, gapAfter?: (frame: number) => boolean
   indexed: boolean
   tolerance: number
   time: (frame: number) => number
@@ -65,8 +66,11 @@ export type Timeline = {
 }
 
 export function indexedTimeline(ticks: Float64Array, scale: number, startTick: number, delay: number, end: number): Timeline {
+  const deltas = ticks.slice(1).map((tick, i) => tick - ticks[i]!).sort()
+  const median = deltas[Math.floor(deltas.length / 2)] ?? Infinity
   const time = (i: number) => delay + (ticks[i]! - startTick) / scale
   return {
+    ticksPerSecond: scale, ptsTicks: i => String(ticks[i]), gapAfter: i => ticks[i + 1]! - ticks[i]! > median * 3,
     indexed: true, count: ticks.length, tolerance: Math.max(1 / scale, 1e-6), time, end,
     at(seconds) {
       let lo = 0, hi = ticks.length
