@@ -113,7 +113,10 @@ export async function decodeFrame(packets: Packets, frame: number, canvas: HTMLC
   try {
     signal.throwIfAborted()
     decoder.configure(config)
-    for (let i = range.first; i <= range.last; i++) {
+    // Some WebKit pipelines buffer a lone keyframe even across flush().
+    // Feed one lookahead packet, but still accept only the requested PTS.
+    const end = range.first === range.last ? Math.min(range.last + 1, sizes.length - 1) : range.last
+    for (let i = range.first; i <= end; i++) {
       if (failed || decoder.state === 'closed' || sizes[i]! > 8 * 1024 * 1024) return false
       // Cooperatively apply backpressure even if a decoder produces no output before flush.
       while (decoder.decodeQueueSize >= 4 && decoder.state === 'configured')

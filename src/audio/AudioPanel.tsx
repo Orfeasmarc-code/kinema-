@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { atMs, audioOffset, defaults, detectPeaks, manualPeak, sampleMs, type Peak, type Signal } from './analysis'
 import { Waveform } from './Waveform'
 import type { Inspection } from '../video/fpsDetector'
 
 type Props = {
-  active: boolean, signal: Signal, timing: Inspection['audio'], seconds: number, seek: (s: number) => void
+  onMarks: (marks: AudioMarks) => void, active: boolean, signal: Signal, timing: Inspection['audio'], seconds: number, seek: (s: number) => void
 }
 
-export function AudioPanel({ active, signal, timing, seconds, seek }: Props) {
+export type AudioMarks = { marks: Peak[], settings: typeof defaults, rate: number, alignment: number | null }
+
+export function AudioPanel({ onMarks, active, signal, timing, seconds, seek }: Props) {
   const [settings, configure] = useState(defaults)
   const [manual, setManual] = useState<Peak[]>([])
   const [removed, setRemoved] = useState<number[]>([])
@@ -18,10 +20,11 @@ export function AudioPanel({ active, signal, timing, seconds, seek }: Props) {
     const skip = new Set([...removed, ...manual.map(p => p.sample)])
     return [...picks.filter(p => !skip.has(p.sample)), ...manual].sort((a, b) => a.sample - b.sample)
   }, [picks, manual, removed])
-  if (!active) return null
 
   const { rate, length } = signal
   const alignment = audioOffset(timing, length, rate)
+  useEffect(() => onMarks({ marks, settings, rate, alignment }), [onMarks, marks, settings, rate, alignment])
+  if (!active) return null
   const offset = alignment ?? 0
   const ms = (sample: number) => sampleMs(sample, rate, offset)
   const index = marks.findIndex(p => p.sample === selected)

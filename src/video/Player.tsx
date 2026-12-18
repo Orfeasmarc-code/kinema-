@@ -1,4 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Tracker } from '../tracking/Tracker'
+import { Trail } from '../tracking/Trail'
+import { emptyTrack } from '../tracking/track'
+import { AnalysisPanel } from '../analysis/AnalysisPanel'
+import { defaults, type Session } from '../analysis/model'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AudioPanel } from '../audio/AudioPanel'
 import { useAudio } from '../audio/useAudio'
 import { Calibration } from '../calibration/Calibration'
@@ -24,6 +29,11 @@ export default function Player({ clip, close }: { clip: Clip, close: () => void 
   const [stepped, setStepped] = useState(false)
   const [fps, confirm] = useState<number | null>(null)
   const [cursor, setCursor] = useState(initialCursor)
+  const [id] = useState(() => crypto.randomUUID?.() ?? String(Date.now()))
+  const [scale, setScale] = useState<Session['scale']>(null)
+  const [marks, setMarks] = useState<Session['audio']>()
+  const [track, setTrack] = useState(emptyTrack)
+  const [settings, change] = useState(defaults)
   const [anchor, setAnchor] = useState<number | null>(null)
   const title = clip.source === 'local' ? clip.file.name : clip.sample.title
   const duration = meta ? ref.current!.duration : 0
@@ -34,7 +44,10 @@ export default function Player({ clip, close }: { clip: Clip, close: () => void 
   const frame = timeline?.at(cursor.seconds) ?? null
   const nativeMatch = !!timeline && frame !== null && !cursor.busy && cursor.presented !== null &&
     matchesFrame(timeline, frame, cursor.presented)
-  const exact = mode === 'Calibrate' || (mode === 'Video' && stepped)
+  const session = useMemo(() => meta && ({ id, title, image: meta, duration, inspection, fps, scale, anchor, track, audio: marks }),
+    [id, title, meta, duration, inspection, fps, scale, anchor, track, marks])
+  const measuring = mode === 'Track' || mode === 'Analysis'
+  const exact = measuring || mode === 'Calibrate' || (mode === 'Video' && stepped)
   const decoded = useDecodedFrame(inspection?.packets, exact && !cursor.busy && !nativeMatch && !failed ? frame : null,
     meta?.width ?? 0, meta?.height ?? 0)
   const verified = nativeMatch || decoded.ready
@@ -74,12 +87,12 @@ export default function Player({ clip, close }: { clip: Clip, close: () => void 
     }
   }, [clip])
 
-  function step(index: number) {
+  const step = useCallback((index: number) => {
     if (!timeline) return
     setStepped(true)
     const { start, seek } = stepTarget(timeline, index, duration)
     controller.current?.seek({ seconds: start, seek, timeline })
-  }
+  }, [timeline, duration])
 
   function seek(time: number) {
     const seconds = Math.max(0, Math.min(time, duration))
@@ -97,6 +110,11 @@ export default function Player({ clip, close }: { clip: Clip, close: () => void 
       video.pause()
       if (playing || !verified || (anchor !== null && anchor !== frame)) revisit()
     }
+    if (next === 'Track' || next === 'Analysis') {
+      const playing = !video.paused
+      video.pause()
+      if (frame !== null && (playing || !verified)) step(frame)
+    }
     if (next === 'Audio') void audio.load()
     setMode(next)
   }
@@ -108,13 +126,13 @@ export default function Player({ clip, close }: { clip: Clip, close: () => void 
       <button className="round" autoFocus aria-label="Close video" onClick={close}><Icon name="close"/></button>
     </div>
     {!failed && <nav aria-label="Workspace">
-      {modes.map((name, i) => <button key={name} aria-pressed={mode === name} disabled={!meta || i > 2}
-        title={i > 2 ? name + ' · Coming soon' : name} onClick={() => switchMode(name)}>
+      {modes.map((name, i) => <button key={name} aria-pressed={mode === name} disabled={!meta}
+        title={name} onClick={() => switchMode(name)}>
         <Icon name={icons[i]!} size={17}/>{name}
       </button>)}
     </nav>}
     <div className="stage" hidden={failed}>
-      <video ref={ref} controls={mode !== 'Calibrate' && !decoded.ready}
+      <video ref={ref} controls={!measuring && mode !== 'Calibrate' && !decoded.ready}
         onPlay={() => setStepped(false)} playsInline preload="metadata" loop={clip.source === 'sample'}
         aria-label={title} onLoadedMetadata={event => {
           const video = event.currentTarget
@@ -126,19 +144,28 @@ export default function Player({ clip, close }: { clip: Clip, close: () => void 
         }}
         onError={() => setFailed(true)}/>
       <canvas ref={decoded.ref} className="exact" hidden={!decoded.ready} aria-label="Verified decoded frame"/>
+      {measuring && meta && <Trail points={track.points} image={meta} frame={frame}/>}
     </div>
     {failed ? <p className="error" role="alert">This video couldn’t be played. Try an H.264 MP4 or MOV file.</p>
       : !meta ? <div className="details" role="status">Loading video…</div> : <>
         <div hidden={mode !== 'Video'}>
           <FrameControls frame={frame} timeline={timeline} step={step} verified={verified} seconds={cursor.seconds}
             playing={!ref.current!.paused} preview={decoded.ready ? () => setStepped(false) : undefined}
-            busy={busy} rate={inspection?.rate} fps={fps} confirm={confirm}/>
+            busy={busy} rate={inspection?.rate} fps={fps} confirm={value => {
+              confirm(value)
+              change(prev => ({ ...prev, realTime: false }))
+            }}/>
         </div>
-        <Calibration active={mode === 'Calibrate'} image={meta} surface={decoded.ready ? decoded.ref.current! : ref.current!}
+        {mode === 'Track' && <Tracker session={id} surface={decoded.ready ? decoded.ref.current! : ref.current!}
+          image={meta} timeline={timeline} frame={frame} verified={verified} busy={busy} step={step}
+          track={track} setTrack={setTrack}/>}
+        {mode === 'Analysis' && session && <AnalysisPanel session={session} settings={settings} change={change}
+          surface={decoded.ready ? decoded.ref.current! : ref.current!} frame={frame} verified={verified} step={step}/>}
+        <Calibration onScale={setScale} active={mode === 'Calibrate'} image={meta} surface={decoded.ready ? decoded.ref.current! : ref.current!}
           anchor={anchor} setAnchor={setAnchor}
           verified={verified} frame={frame} busy={busy} revisit={revisit}/>
         {audio.state.status === 'ready'
-          ? <AudioPanel active={mode === 'Audio'} timing={audioTiming} signal={audio.state.signal} seconds={cursor.seconds} seek={seek}/>
+          ? <AudioPanel onMarks={setMarks} active={mode === 'Audio'} timing={audioTiming} signal={audio.state.signal} seconds={cursor.seconds} seek={seek}/>
           : mode === 'Audio' && <section className="panel" role="status">
             <h2>Audio</h2>
             <p>{audio.state.status === 'loading' ? 'Decoding audio on this device…' :
