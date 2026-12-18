@@ -1,0 +1,257 @@
+@font-face {
+  font-family: Inter;
+  src: url('/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, -apple-system, system-ui, sans-serif;
+  color: #f5f8ff;
+  background: #090c11;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --line: #222934;
+  --muted: #99a6ba;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+body {
+  min-width: 290px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 3px solid #87c2ff; outline-offset: 3px }
+button:active { opacity: .8 }
+svg { flex-shrink: 0 }
+.wrap {
+  width: min(1080px, 100% - 2 * max(18px, env(safe-area-inset-left), env(safe-area-inset-right)));
+  margin-inline: auto;
+}
+header {
+  background: #0c0f15;
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--line);
+}
+.bar, .brand, .status, .eyebrow, .actions, .primary, .caption, footer, .viewer-heading, .details {
+  display: flex;
+  align-items: center;
+}
+.bar { height: 66px; gap: 12px }
+.brand { gap: 8px; font-size: 19px; font-weight: 760; letter-spacing: .14em; margin-right: auto }
+.brand img { width: 31px; height: auto; margin-left: -2px }
+.status {
+  font-size: 12px;
+  font-weight: 500;
+  color: #a4e7ca;
+  background: #0e211e;
+  border: 1px solid #1c3a34;
+  border-radius: 30px;
+  padding: 6px 11px;
+  gap: 8px;
+}
+.status::before {
+  content: '';
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: #49e1a3;
+  box-shadow: 0 0 9px #26cc8a6e;
+}
+.round {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  margin-right: -10px;
+}
+main { padding-top: 20px }
+.hero, .viewer {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #253751;
+  border-radius: 18px;
+  background: linear-gradient(119deg, #121c2d, #0d1626 55%, #0c192c);
+}
+.hero.dragging { border-color: #559aff; box-shadow: 0 0 0 2px #559aff }
+.diagram {
+  background: url('./trajectory.svg') center top / cover no-repeat;
+  height: clamp(125px, 42vw, 190px);
+  mask-image: linear-gradient(black 68%, transparent);
+}
+.intro { position: relative; padding: 0 22px 24px; margin-top: -6px }
+.eyebrow {
+  color: #75b2ff;
+  gap: 9px;
+  text-transform: uppercase;
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: .13em;
+  margin-bottom: 10px;
+}
+h1 { font-size: clamp(27px, 8.5vw, 40px); letter-spacing: -.05em; font-weight: 650; line-height: 1.12 }
+.intro p { margin-top: 10px; font-size: 15px; color: #acbbcf; line-height: 1.55 }
+.actions { margin-top: 22px; gap: 20px }
+.actions span { display: none; font-size: 14px; color: var(--muted) }
+.primary {
+  border-radius: 11px;
+  background: #226dff;
+  border: 1px solid #4686ff;
+  box-shadow: 0 4px 20px #0059ff2b, inset 0 1px #ffffff18;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  gap: 9px;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+}
+.primary svg { stroke-width: 2.2 }
+.examples { margin: 30px 0 }
+h2 { font-size: 20px; font-weight: 620; letter-spacing: -.035em }
+.cards { margin-top: 16px; display: grid; gap: 12px }
+.card {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  align-items: center;
+  text-align: left;
+  background: #11161e;
+  border: 1px solid #262d38;
+  border-radius: 13px;
+  overflow: hidden;
+  transition: background .2s, border-color .2s;
+}
+.thumbnail {
+  display: block;
+  position: relative;
+  height: 100%;
+  min-height: 75px;
+  overflow: hidden;
+}
+.thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+}
+.play, .time {
+  color: white;
+  position: absolute;
+  background: #080e19b8;
+  backdrop-filter: blur(7px);
+}
+.play {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff59;
+  bottom: 7px;
+  left: 7px;
+  width: 25px;
+  height: 25px;
+}
+.play svg { width: 46%; margin-left: 1px }
+.time {
+  bottom: 7px;
+  right: 7px;
+  font-size: 10px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 5px;
+  border-radius: 5px;
+}
+.caption {
+  padding: 12px 14px;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 15px;
+  letter-spacing: -.02em;
+  font-weight: 550;
+}
+.caption svg { color: #8998ae }
+footer {
+  color: #909db1;
+  font-size: 12px;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-block: 20px 30px;
+}
+footer span { margin-left: auto; font: 12px var(--mono); color: #8995a8 }
+dialog {
+  color: inherit;
+  background: #121923;
+  border: 1px solid #35435d;
+  border-radius: 18px;
+  width: min(430px, 92vw);
+  padding: 18px 26px 28px;
+}
+dialog::backdrop { background: #03060bc9 }
+.viewer-heading { justify-content: space-between; gap: 18px }
+.viewer-heading h1 { font-size: 19px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.viewer-heading button { flex-shrink: 0 }
+dialog h3 { font-weight: 600; margin: 20px 0 6px; font-size: 16px }
+dialog p { color: #b7c4d6; font-size: 14px; line-height: 1.55 }
+.viewer { margin-bottom: 32px }
+.viewer-heading, .details { padding: 10px 20px }
+dialog .viewer-heading { padding: 0 }
+video { width: 100%; max-height: 62vh; min-height: 180px; background: black }
+.details { color: #bbc8df; font: 13px/1.5 var(--mono); gap: 10px 24px; flex-wrap: wrap; padding-block: 16px }
+.viewer .error { padding: 20px }
+.viewer .error, .intro .error { color: #ffb1a9 }
+
+@media (min-width: 700px) {
+  .wrap { width: min(1080px, 90%) }
+  .bar { height: 80px; gap: 20px }
+  .brand { font-size: 22px; gap: 11px }
+  .brand img { width: 38px }
+  .status { padding: 6px 13px; font-size: 13px }
+  main { padding-top: clamp(30px, 4vw, 54px) }
+  .hero { display: flex; align-items: center; min-height: clamp(295px, 30vw, 352px) }
+  .diagram {
+    position: absolute;
+    inset: 0 0 0 auto;
+    height: auto;
+    width: 58%;
+    max-height: min(27.73vw, 333px); margin-block: auto;
+    background-size: 100% auto;
+    background-position: center;
+    mask-image: linear-gradient(transparent, black 12% 88%, transparent);
+  }
+  .intro { padding: 38px clamp(28px, 4.3vw, 56px); margin: 0 }
+  .eyebrow { font-size: 12px; margin-bottom: 16px }
+  h1 { font-size: clamp(38px, 4.6vw, 56px) }
+  .intro p { font-size: clamp(15px, 1.5vw, 17px); margin-top: 14px; max-width: 40vw }
+  .actions { margin-top: 32px }
+  .primary { width: auto; padding: 0 24px; min-height: 52px }
+  .examples { margin: 42px 0 52px }
+  h2 { font-size: 23px }
+  .cards { margin-top: 20px; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 24px) }
+  .card { display: block; border-radius: 15px }
+  .thumbnail { height: auto; aspect-ratio: 1.96 }
+  .play { width: 36px; height: 36px; left: 14px; bottom: 13px }
+  .time { font-size: 12px; bottom: 14px; right: 14px; padding: 4px 7px }
+  .caption { padding: 18px; font-size: clamp(15px, 1.6vw, 17px) }
+  footer { font-size: 13px; padding-block: 24px 40px }
+}
+@media (pointer: fine) and (min-width: 780px) {
+  .actions span { display: inline }
+}
+@media (hover: hover) {
+  .round:hover { color: white }
+  .card:hover { border-color: #4671a8; background: #161f2d }
+  .card:hover .play, .primary:hover { background: #327bff }
+  .card:hover .caption svg { color: #73adff }
+}

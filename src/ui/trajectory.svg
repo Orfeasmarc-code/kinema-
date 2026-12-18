@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="340" viewBox="0 0 640 340" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" y="12">
+      <path d="M32 0H0V32" stroke="#3876b8" stroke-opacity=".35"/>
+      <circle r="1" fill="#6ba6ff" opacity=".6"/>
+    </pattern>
+    <pattern id="ruler" width="16" height="10" patternUnits="userSpaceOnUse" y="8">
+      <path d="M0 0V10M8 0V5" stroke="#6295d5" opacity=".68"/>
+    </pattern>
+    <radialGradient id="sphere" cx=".28" cy=".2" r=".86">
+      <stop stop-color="#f2ffff"/>
+      <stop offset=".14" stop-color="#99e0ff"/>
+      <stop offset=".36" stop-color="#419dff"/>
+      <stop offset=".62" stop-color="#1166ee"/>
+      <stop offset=".87" stop-color="#073297"/>
+      <stop offset="1" stop-color="#337efc"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#197bff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#0e5bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".37" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="trace">
+      <stop stop-color="#146fff" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#3c93ff"/>
+      <stop offset="1" stop-color="#d3fbff"/>
+    </linearGradient>
+    <mask id="mask"><rect width="640" height="340" fill="url(#fade)"/></mask>
+    <g id="ball">
+      <circle r="30" fill="url(#sphere)" stroke="#82c7ff" stroke-width="1.1"/>
+    </g>
+    <path id="cross" d="M-5 0H5M0-5V5" stroke="#65aaff" stroke-width="1.25"/>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <g mask="url(#mask)">
+    <rect width="640" height="340" fill="url(#grid)"/>
+    <ellipse cx="296" cy="146" rx="339" ry="265" fill="url(#light)" opacity=".34"/>
+    <path d="M0 268H640M128 12V324" stroke="#648fcd" opacity=".5"/>
+    <rect x="0" y="268" width="640" height="10" fill="url(#ruler)"/>
+    <path d="M128 268V185M192 268V133M256 268V98M320 268V82M384 268V82M448 268V98M512 268V133M576 268V185" stroke="#5aa8ff" stroke-opacity=".5" stroke-dasharray="3 5"/>
+    <path d="M0 338 Q128 153 256 98" stroke="#1274ff" stroke-width="9" filter="url(#glow)"/>
+    <path d="M0 338 Q128 153 256 98" stroke="url(#trace)" stroke-width="2.5"/>
+    <path d="M256 98Q448 15 640 255" stroke="#80c7ff" stroke-width="2" stroke-dasharray="5 6"/>
+    <g stroke="#4797ff">
+      <path d="M0 328 Q128 150 256 98" opacity=".45"/>
+      <path d="M0 350 Q128 156 256 98" opacity=".6"/>
+    </g>
+    <use href="#ball" x="64" y="254" opacity=".13"/>
+    <use href="#ball" x="128" y="186" opacity=".28"/>
+    <use href="#ball" x="192" y="134" opacity=".55"/>
+    <use href="#ball" x="320" y="79" opacity=".27"/>
+    <use href="#ball" x="384" y="79" opacity=".17"/>
+    <use href="#ball" x="448" y="98" opacity=".11"/>
+    <g fill="#88c9ff">
+      <circle cx="320" cy="79" r="3"/><circle cx="384" cy="79" r="3"/><circle cx="448" cy="98" r="3"/>
+      <circle cx="512" cy="134" r="3"/><circle cx="576" cy="186" r="3"/>
+    </g>
+    <use href="#cross" x="128" y="76"/>
+    <use href="#cross" x="512" y="44"/>
+    <use href="#cross" x="448" y="204"/>
+    <use href="#cross" x="320" y="300"/>
+    <use href="#cross" x="128" y="268"/>
+    <g transform="translate(256 98)">
+      <ellipse rx="87" ry="87" fill="url(#light)"/>
+      <path d="M-40-26V-40H-26M26-40H40V-26M40 26V40H26M-26 40H-40V26" stroke="#86d5ff" stroke-width="2"/>
+      <use href="#ball"/>
+      <path d="M0 44V170" stroke="#79caff" stroke-width="1.4" stroke-dasharray="4 4"/>
+      <circle cy="170" r="4" fill="#92d7ff"/>
+      <path d="M0 0L186-63" stroke="#87deff" stroke-width="2" filter="url(#glow)"/>
+      <path d="M0 0L186-63" stroke="#9fe7ff" stroke-width="2"/>
+      <path d="M191-65L178-55L175-65Z" fill="#aaf3ff"/>
+      <circle r="3.5" fill="#fff"/>
+    </g>
+    <g fill="#83b9fc" font-family="monospace" font-size="13">
+      <text x="402" y="36">v</text><text x="139" y="38">y</text><text x="600" y="296">x</text>
+    </g>
+  </g>
+</svg>
