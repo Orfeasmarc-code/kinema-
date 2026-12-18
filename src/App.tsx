@@ -1,0 +1,103 @@
+import { useRef, useState } from 'react'
+import { clock, fileProblem, samples, type Clip } from './video/media'
+import Player from './video/Player'
+import { Icon } from './ui/Icon'
+
+export default function App() {
+  const [clip, setClip] = useState<Clip | null>(null)
+  const [error, setError] = useState<string>()
+  const [dragging, setDragging] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
+  const help = useRef<HTMLDialogElement>(null)
+  const importButton = useRef<HTMLButtonElement>(null)
+
+  function openFile(file?: File) {
+    if (!file) return
+    const problem = fileProblem(file)
+    if (problem) return setError(problem)
+    setError(undefined)
+    setClip({ source: 'local', file })
+  }
+
+  return <>
+    <header>
+      <div className="wrap bar">
+        <div className="brand"><img src="./mark.svg" alt="" width="38" height="38"/>KINEMA</div>
+        <span className="status" role="status">{clip ? 'Preview' : 'Ready'}</span>
+        <button className="round" aria-label="Help" onClick={() => help.current?.showModal()}>
+          <Icon name="help" size={22}/>
+        </button>
+      </div>
+    </header>
+    <main className="wrap">
+      {clip ? <Player clip={clip} close={() => {
+        setClip(null)
+        requestAnimationFrame(() => importButton.current?.focus())
+      }} /> : <>
+        <section className={'hero' + (dragging ? ' dragging' : '')}
+          onDragOver={event => {
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={event => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+          }}
+          onDrop={event => {
+            event.preventDefault()
+            setDragging(false)
+            openFile(event.dataTransfer.files[0])
+          }}>
+          <div className="diagram" aria-hidden="true"/>
+          <div className="intro">
+            <div className="eyebrow"><Icon name="wave" size={21}/>New session</div>
+            <h1>Motion analysis</h1>
+            <p>Review motion and sound in your videos.</p>
+            <div className="actions">
+              <input ref={picker} type="file" accept="video/*,.mov,.mp4,.m4v" hidden
+                onChange={event => {
+                  openFile(event.target.files?.[0])
+                  event.target.value = ''
+                }}/>
+              <button ref={importButton} className="primary" onClick={() => picker.current?.click()}>
+                <Icon name="plus" size={22}/>Import video
+              </button>
+              <span>{dragging ? 'Drop video here' : 'or drag and drop'}</span>
+            </div>
+            {error && <p className="error" role="alert">{error}</p>}
+          </div>
+        </section>
+
+        <section className="examples" aria-labelledby="sample-heading">
+          <h2 id="sample-heading">Sample videos</h2>
+          <div className="cards">
+            {samples.map(sample => <button key={sample.id} className="card"
+              onClick={() => { setError(undefined); setClip({ source: 'sample', sample }) }}>
+              <span className="thumbnail">
+                <img src={'./samples/' + sample.id + '.webp'} alt=""/>
+                <span className="play"><Icon name="play" size={16}/></span>
+                <span className="time">{clock(sample.seconds)}</span>
+              </span>
+              <span className="caption">{sample.title}<Icon name="arrow" size={18}/></span>
+            </button>)}
+          </div>
+        </section>
+      </>}
+    </main>
+    <footer className="wrap">
+      <Icon name="shield" size={17}/>Your videos stay on this device.
+      <span>v0.1.0</span>
+    </footer>
+    <dialog ref={help} aria-labelledby="help-title">
+      <div className="viewer-heading">
+        <h2 id="help-title">Using Kinema</h2>
+        <button className="round" aria-label="Close help" onClick={() => help.current?.close()}><Icon name="close"/></button>
+      </div>
+      <h3>Open a video</h3>
+      <p>Choose Import video to open Photos or Files. Try a sample to explore playback. The samples are silent simulations.</p>
+      <h3>Preview mode</h3>
+      <p>Play, pause, or scrub the timeline. This build shows video details. Calibration, tracking, and sound measurements are planned. Capture rate may differ from playback rate.</p>
+      <h3>Use offline</h3>
+      <p>In Safari, choose Share → Add to Home Screen. Open Kinema once online to cache the app and samples. Imported videos stay in memory only for the current session.</p>
+    </dialog>
+  </>
+}
