@@ -23,13 +23,13 @@ export default function App() {
     <header>
       <div className="wrap bar">
         <div className="brand"><img src="./mark.svg" alt="" width="38" height="38"/>KINEMA</div>
-        <span className="status" role="status">{clip ? 'Preview' : 'Ready'}</span>
+        <span className="status" role="status">{clip ? 'Workspace' : 'Ready'}</span>
         <button className="round" aria-label="Help" onClick={() => help.current?.showModal()}>
           <Icon name="help" size={22}/>
         </button>
       </div>
     </header>
-    <main className="wrap">
+    <main className={clip ? 'wrap session' : 'wrap'}>
       {clip ? <Player clip={clip} close={() => {
         setClip(null)
         requestAnimationFrame(() => importButton.current?.focus())
@@ -94,8 +94,12 @@ export default function App() {
       </div>
       <h3>Open a video</h3>
       <p>Choose Import video to open Photos or Files. Try a sample to explore playback. The samples are silent simulations.</p>
-      <h3>Preview mode</h3>
-      <p>Play, pause, or scrub the timeline. This build shows video details. Calibration, tracking, and sound measurements are planned. Capture rate may differ from playback rate.</p>
+      <h3>Video</h3>
+      <p>Scrub or step from frame zero. The counter shows the frame index and total count. Verified means the decoded timestamp matches the file index. Playback rate may differ from capture rate, especially in slow motion.</p>
+      <h3>Calibrate</h3>
+      <p>Pause on a verified frame. Mark both ends of a known distance in the plane of motion. Hold and drag to magnify, or use the arrow buttons to position each point.</p>
+      <h3>Audio</h3>
+      <p>Open a short clip with sound. Tap the waveform to seek, mark an impact or select a detected peak to adjust its timestamp. Sample spacing alone does not establish accuracy.</p>
       <h3>Use offline</h3>
       <p>In Safari, choose Share → Add to Home Screen. Open Kinema once online to cache the app and samples. Imported videos stay in memory only for the current session.</p>
     </dialog>
